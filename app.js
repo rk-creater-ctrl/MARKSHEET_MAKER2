@@ -1,10 +1,10 @@
 const state = {
   subjects: [
-    { name: "English", max: 100, obtained: 82 },
-    { name: "Mathematics", max: 100, obtained: 78 },
-    { name: "Science", max: 100, obtained: 85 },
-    { name: "Social Studies", max: 100, obtained: 74 },
-    { name: "Computer Basics", max: 100, obtained: 91 },
+    { name: "English Literature & Language", max: 100, obtained: 84 },
+    { name: "Mathematics", max: 100, obtained: 88 },
+    { name: "Physics & Chemistry", max: 100, obtained: 81 },
+    { name: "Social Sciences", max: 100, obtained: 76 },
+    { name: "Computer Science", max: 100, obtained: 93 },
   ],
 };
 
@@ -28,6 +28,14 @@ function formatToday() {
 
 function el(id) {
   return document.getElementById(id);
+}
+
+function escapeHtml(text) {
+  return String(text)
+    .replaceAll("&", "&amp;")
+    .replaceAll("<", "&lt;")
+    .replaceAll(">", "&gt;")
+    .replaceAll('"', "&quot;");
 }
 
 function renderSubjectEditor() {
@@ -86,17 +94,20 @@ function renderSubjectEditor() {
 }
 
 function renderPreview() {
-  const instName = el("instName").value.trim() || "School / Institute Name";
+  const instName = el("instName").value.trim() || "Institute Name";
   const instAddr = el("instAddr").value.trim();
-  const examTitle = el("examTitle").value.trim() || "Progress Report";
+  const examTitle = el("examTitle").value.trim() || "Statement of Marks";
   const session = el("session").value.trim();
+  const issueDate = el("issueDate").value.trim() || formatToday();
 
   el("previewInstName").textContent = instName;
   el("previewInstAddr").textContent = instAddr;
   el("previewInstAddr").hidden = !instAddr;
-  el("previewExamBanner").textContent = (
-    session ? `${examTitle} (${session})` : examTitle
-  ).toUpperCase();
+  el("previewExamBanner").textContent = examTitle.toUpperCase();
+  el("previewSession").textContent = session
+    ? `ACADEMIC SESSION: ${session.toUpperCase()}`
+    : "";
+  el("previewSession").hidden = !session;
 
   el("prevStudentName").textContent = el("studentName").value.trim() || "-";
   el("prevRollNo").textContent = el("rollNo").value.trim() || "-";
@@ -105,7 +116,11 @@ function renderPreview() {
   el("prevGuardian").textContent = el("guardianName").value.trim() || "-";
   el("prevAttendance").textContent = el("attendance").value.trim() || "-";
   el("prevRemarks").textContent = el("remarks").value.trim() || "-";
-  el("prevIssueDate").textContent = el("issueDate").value.trim() || formatToday();
+  el("prevIssueDate").textContent = issueDate;
+  el("prevFooterDate").textContent = issueDate;
+  el("prevIssuePlace").textContent = el("issuePlace").value.trim() || "-";
+  el("prevLeftSig").textContent = el("leftSigTitle").value.trim() || "Coordinator";
+  el("prevRightSig").textContent = el("rightSigTitle").value.trim() || "Principal";
 
   const tbody = el("previewMarksBody");
   tbody.innerHTML = "";
@@ -131,7 +146,7 @@ function renderPreview() {
       <td>${max}</td>
       <td>${obt}</td>
       <td>${pct.toFixed(1)}%</td>
-      <td>${grade}</td>
+      <td><strong>${grade}</strong></td>
     `;
     tbody.appendChild(tr);
   });
@@ -145,21 +160,82 @@ function renderPreview() {
   el("prevTotalPct").innerHTML = `<strong>${overallPct.toFixed(1)}%</strong>`;
   el("prevTotalGrade").innerHTML = `<strong>${overallGrade}</strong>`;
 
+  el("prevMetricPct").textContent = `${overallPct.toFixed(1)}%`;
+  el("prevMetricGrade").textContent = overallGrade;
+
   const resultEl = el("prevResult");
   resultEl.textContent = passed ? "PASS" : "NEEDS IMPROVEMENT";
   resultEl.className = `result-badge ${passed ? "pass" : "fail"}`;
 }
 
-function escapeHtml(text) {
-  return text
-    .replaceAll("&", "&amp;")
-    .replaceAll("<", "&lt;")
-    .replaceAll(">", "&gt;")
-    .replaceAll('"', "&quot;");
+async function downloadPdf() {
+  const btn = el("downloadPdfBtn");
+  const sheet = el("reportSheet");
+
+  if (!window.html2canvas || !window.jspdf?.jsPDF) {
+    alert("PDF library is still loading or blocked offline. Opening Print dialog instead.");
+    window.print();
+    return;
+  }
+
+  btn.disabled = true;
+  btn.textContent = "Generating PDF...";
+
+  // Force crisp A4 desktop width during capture even on narrow viewports
+  const prevWidth = sheet.style.width;
+  const prevMinHeight = sheet.style.minHeight;
+  const prevBoxShadow = sheet.style.boxShadow;
+
+  try {
+    sheet.style.width = "210mm";
+    sheet.style.minHeight = "297mm";
+    sheet.style.boxShadow = "none";
+
+    const canvas = await window.html2canvas(sheet, {
+      scale: 2,
+      useCORS: true,
+      backgroundColor: "#ffffff",
+      logging: false,
+    });
+
+    const imgData = canvas.toDataURL("image/png");
+    const { jsPDF } = window.jspdf;
+    const pdf = new jsPDF({
+      orientation: "portrait",
+      unit: "mm",
+      format: "a4",
+      compress: true,
+    });
+
+    const pageWidth = pdf.internal.pageSize.getWidth();
+    const pageHeight = pdf.internal.pageSize.getHeight();
+    const imgHeight = (canvas.height * pageWidth) / canvas.width;
+    const renderHeight = Math.min(pageHeight, imgHeight);
+
+    pdf.addImage(imgData, "PNG", 0, 0, pageWidth, renderHeight, undefined, "FAST");
+
+    const rawName = el("studentName").value.trim() || "Student";
+    const safeName = rawName.replace(/[^A-Za-z0-9_-]+/g, "_").replace(/^_+|_+$/g, "") || "Student";
+    pdf.save(`${safeName}_Marksheet.pdf`);
+  } catch (err) {
+    console.error("PDF download failed:", err);
+    alert("Could not generate PDF directly. Opening Print dialog instead.");
+    window.print();
+  } finally {
+    sheet.style.width = prevWidth;
+    sheet.style.minHeight = prevMinHeight;
+    sheet.style.boxShadow = prevBoxShadow;
+    btn.disabled = false;
+    btn.textContent = "Download PDF";
+  }
 }
 
 function init() {
   el("issueDate").value = formatToday();
+
+  el("themeSelect").addEventListener("change", (e) => {
+    document.body.className = e.target.value;
+  });
 
   [
     "instName",
@@ -174,6 +250,9 @@ function init() {
     "attendance",
     "remarks",
     "issueDate",
+    "issuePlace",
+    "leftSigTitle",
+    "rightSigTitle",
   ].forEach((id) => {
     el(id).addEventListener("input", renderPreview);
   });
@@ -207,11 +286,12 @@ function init() {
         el(id).value = "";
       }
     );
-    el("remarks").value = "Good progress.";
+    el("remarks").value = "Consistent academic performance.";
     renderPreview();
   });
 
   el("printPdfBtn").addEventListener("click", () => window.print());
+  el("downloadPdfBtn").addEventListener("click", downloadPdf);
 
   renderSubjectEditor();
   renderPreview();
