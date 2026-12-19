@@ -14,7 +14,7 @@
     <div class="topbar-inner">
       <div>
         <h1>Institute Marksheet Generator</h1>
-        <p class="subtitle">Professional academic transcript builder with live A4 preview &amp; direct PDF download</p>
+        <p class="subtitle">Professional academic transcript builder with Theory, Practical &amp; Internal marks and direct PDF download</p>
       </div>
       <div class="topbar-actions">
         <button type="button" id="clearStudentBtn" class="btn btn-secondary">Clear Student</button>
@@ -40,7 +40,7 @@
             </select>
           </label>
           <label class="field">
-            <span>Session / Batch</span>
+            <span>Exam Session / Batch</span>
             <input type="text" id="session" value="2025–2026" />
           </label>
           <label class="field span-2">
@@ -54,6 +54,22 @@
           <label class="field span-2">
             <span>Document Title</span>
             <input type="text" id="examTitle" value="Statement of Marks — Annual Examination" />
+          </label>
+          <label class="field">
+            <span>Serial No. (S.No.)</span>
+            <input type="text" id="serialNo" value="A/26/001042" placeholder="Optional" />
+          </label>
+          <label class="field">
+            <span>Registration No.</span>
+            <input type="text" id="regNo" value="REG-2026-042" placeholder="Optional" />
+          </label>
+          <label class="field">
+            <span>Center / Branch Code</span>
+            <input type="text" id="centerCode" value="CTR-1007" placeholder="Optional" />
+          </label>
+          <label class="field">
+            <span>Campus / State</span>
+            <input type="text" id="enrolledFrom" value="New Delhi" placeholder="Optional" />
           </label>
         </div>
         <div class="logo-row">
@@ -73,24 +89,36 @@
             <input type="text" id="studentName" placeholder="e.g. Aarav Sharma" value="Aarav Sharma" />
           </label>
           <label class="field">
-            <span>Roll / Enrollment No.</span>
+            <span>Enrollment / Roll No.</span>
             <input type="text" id="rollNo" placeholder="e.g. SMA-2026-101" value="SMA-2026-101" />
           </label>
           <label class="field">
+            <span>Father's Name</span>
+            <input type="text" id="fatherName" placeholder="Father's Name" value="Rajesh Sharma" />
+          </label>
+          <label class="field">
+            <span>Mother's Name</span>
+            <input type="text" id="motherName" placeholder="Mother's Name" value="Sunita Sharma" />
+          </label>
+          <label class="field">
+            <span>Guardian (Optional)</span>
+            <input type="text" id="guardianName" placeholder="Leave blank if N/A" />
+          </label>
+          <label class="field">
             <span>Class / Course</span>
-            <input type="text" id="className" placeholder="e.g. Diploma in Computing" value="Grade 10 — Science" />
+            <input type="text" id="className" placeholder="e.g. Grade 10 — Science" value="Grade 10 — Science" />
           </label>
           <label class="field">
-            <span>Date of Birth</span>
-            <input type="text" id="dob" placeholder="DD-MM-YYYY" value="12-04-2010" />
-          </label>
-          <label class="field">
-            <span>Father / Guardian</span>
-            <input type="text" id="guardianName" placeholder="Parent / Guardian Name" value="Rajesh Sharma" />
+            <span>Date of Birth (DD/MM/YYYY)</span>
+            <input type="text" id="dob" placeholder="12/04/2010" value="12/04/2010" />
           </label>
           <label class="field">
             <span>Attendance</span>
-            <input type="text" id="attendance" placeholder="e.g. 95%" value="96%" />
+            <input type="text" id="attendance" placeholder="e.g. 96%" value="96%" />
+          </label>
+          <label class="field span-2">
+            <span>DOB in Words (blank = Auto)</span>
+            <input type="text" id="dobWords" placeholder="Auto from DOB, or type custom text" />
           </label>
           <label class="field span-2">
             <span>Remarks</span>
@@ -134,7 +162,10 @@
             <span>Pass Minimum (%)</span>
             <input type="number" id="passThreshold" min="0" max="100" value="33" />
           </label>
-          <div class="field"></div>
+          <label class="field">
+            <span>Total in Words (blank = Auto)</span>
+            <input type="text" id="totalWordsOverride" placeholder="Auto" />
+          </label>
           <label class="field span-2">
             <span>Grading Scale Note (blank = hide)</span>
             <input
@@ -162,9 +193,10 @@
 
       <div class="card">
         <div class="card-header-row">
-          <h2>Subjects &amp; Marks</h2>
+          <h2>Subjects &amp; Marks (Theory / Practical / Internal)</h2>
           <button type="button" id="addSubjectBtn" class="btn btn-small">+ Add Subject</button>
         </div>
+        <p class="hint-text">Tip: Enter numbers or <strong>XX</strong> / <strong>-</strong> if Practical or Internal is not applicable.</p>
         <div id="subjectsEditor" class="subjects-editor"></div>
       </div>
     </section>
@@ -174,6 +206,13 @@
       <article class="sheet" id="reportSheet">
         <div class="outer-frame">
           <div class="inner-frame">
+            <!-- Top Reference Strip -->
+            <div class="meta-strip" id="prevMetaStrip">
+              <span id="prevSerialNo"><strong>S.No.:</strong> A/26/001042</span>
+              <span id="prevRegNo"><strong>Reg. No.:</strong> REG-2026-042</span>
+              <span id="prevCenterCode"><strong>Center Code:</strong> CTR-1007</span>
+            </div>
+
             <!-- Header -->
             <header class="sheet-header">
               <div class="sheet-logo-wrap" id="previewLogoWrap" hidden>
@@ -199,20 +238,34 @@
                 <tr>
                   <th>Student Name</th>
                   <td id="prevStudentName" class="strong-val">-</td>
-                  <th>Roll / Enrollment No.</th>
+                  <th>Enrollment / Roll No.</th>
                   <td id="prevRollNo" class="strong-val">-</td>
+                </tr>
+                <tr>
+                  <th>Father's Name</th>
+                  <td id="prevFatherName">-</td>
+                  <th>Mother's Name</th>
+                  <td id="prevMotherName">-</td>
+                </tr>
+                <tr id="prevGuardianRow" hidden>
+                  <th>Guardian Name</th>
+                  <td id="prevGuardian" colspan="3">-</td>
                 </tr>
                 <tr>
                   <th>Class / Course</th>
                   <td id="prevClassName">-</td>
-                  <th>Date of Birth</th>
-                  <td id="prevDob">-</td>
+                  <th>Campus / State</th>
+                  <td id="prevEnrolledFrom">-</td>
                 </tr>
                 <tr>
-                  <th>Father / Guardian</th>
-                  <td id="prevGuardian">-</td>
+                  <th>Date of Birth</th>
+                  <td id="prevDob">-</td>
                   <th>Attendance</th>
                   <td id="prevAttendance">-</td>
+                </tr>
+                <tr id="prevDobWordsRow">
+                  <th>DOB in Words</th>
+                  <td id="prevDobWords" colspan="3">-</td>
                 </tr>
               </tbody>
             </table>
@@ -221,11 +274,13 @@
             <table class="marks-table">
               <thead>
                 <tr>
-                  <th class="col-sno">S.No.</th>
+                  <th class="col-code">Code</th>
                   <th class="col-subj">Subject / Course Title</th>
-                  <th>Max Marks</th>
-                  <th>Marks Obtained</th>
-                  <th>Percentage</th>
+                  <th>Max</th>
+                  <th>Theory</th>
+                  <th>Practical</th>
+                  <th>Internal</th>
+                  <th>Total</th>
                   <th>Grade</th>
                 </tr>
               </thead>
@@ -235,8 +290,10 @@
                   <td></td>
                   <td class="col-subj"><strong>GRAND TOTAL</strong></td>
                   <td id="prevTotalMax"><strong>0</strong></td>
+                  <td id="prevTotalTheory"><strong>0</strong></td>
+                  <td id="prevTotalPractical"><strong>0</strong></td>
+                  <td id="prevTotalInternal"><strong>0</strong></td>
                   <td id="prevTotalObt"><strong>0</strong></td>
-                  <td id="prevTotalPct"><strong>0.0%</strong></td>
                   <td id="prevTotalGrade"><strong>-</strong></td>
                 </tr>
               </tfoot>
@@ -262,6 +319,9 @@
                   <span id="prevIssueDate" class="metric-val">-</span>
                 </div>
               </div>
+              <div class="words-row" id="prevTotalWordsRow">
+                <strong>Total Marks in Words:</strong> <span id="prevTotalWords">-</span>
+              </div>
               <div class="remarks-row">
                 <strong>Remarks:</strong> <span id="prevRemarks">-</span>
               </div>
@@ -275,7 +335,7 @@
             <div class="sheet-footer">
               <div class="place-date">
                 <div><strong>Place:</strong> <span id="prevIssuePlace">New Delhi</span></div>
-                <div><strong>Issued On:</strong> <span id="prevFooterDate">-</span></div>
+                <div><strong>Dated:</strong> <span id="prevFooterDate">-</span></div>
               </div>
               <div class="signatures">
                 <div class="sig-block">
