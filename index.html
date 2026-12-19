@@ -7,6 +7,7 @@
   <link rel="stylesheet" href="styles.css" />
   <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js" defer></script>
   <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js" defer></script>
   <script src="app.js" defer></script>
 </head>
 <body class="theme-navy">
@@ -178,7 +179,7 @@
       </div>
 
       <div class="card">
-        <h2>Signatories</h2>
+        <h2>Signatories &amp; QR Code</h2>
         <div class="grid-2">
           <label class="field">
             <span>Left Signatory Title</span>
@@ -187,6 +188,18 @@
           <label class="field">
             <span>Right Signatory Title</span>
             <input type="text" id="rightSigTitle" value="Director / Principal" />
+          </label>
+          <label class="checkbox-field span-2">
+            <input type="checkbox" id="showQr" checked />
+            <span>Show QR Code on Marksheet</span>
+          </label>
+          <label class="field">
+            <span>QR Text / URL (blank = Auto)</span>
+            <input type="text" id="qrCustomText" placeholder="Auto summary or custom URL" />
+          </label>
+          <label class="field">
+            <span>QR Caption</span>
+            <input type="text" id="qrCaption" value="Scan for Details" />
           </label>
         </div>
       </div>
@@ -333,9 +346,15 @@
 
             <!-- Footer Signatories -->
             <div class="sheet-footer">
-              <div class="place-date">
-                <div><strong>Place:</strong> <span id="prevIssuePlace">New Delhi</span></div>
-                <div><strong>Dated:</strong> <span id="prevFooterDate">-</span></div>
+              <div class="footer-left">
+                <div class="qr-box" id="prevQrBox">
+                  <img id="prevQrImg" alt="Marksheet QR Code" />
+                  <span id="prevQrCaption">Scan for Details</span>
+                </div>
+                <div class="place-date">
+                  <div><strong>Place:</strong> <span id="prevIssuePlace">New Delhi</span></div>
+                  <div><strong>Dated:</strong> <span id="prevFooterDate">-</span></div>
+                </div>
               </div>
               <div class="signatures">
                 <div class="sig-block">

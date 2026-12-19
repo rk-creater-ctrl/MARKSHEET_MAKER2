@@ -334,6 +334,36 @@ function renderPreview() {
   const gradingText = el("gradingNote").value.trim();
   el("prevGradingNote").textContent = gradingText;
   el("prevGradingNote").hidden = !gradingText;
+
+  const showQr = el("showQr").checked;
+  const qrBox = el("prevQrBox");
+  if (!showQr || typeof window.qrcode !== "function") {
+    qrBox.hidden = true;
+  } else {
+    const customQr = el("qrCustomText").value.trim();
+    const autoQr = [
+      instName,
+      `Roll:${el("rollNo").value.trim() || "-"}`,
+      `Name:${el("studentName").value.trim() || "-"}`,
+      `Session:${session || "-"}`,
+      `Marks:${totalObt}/${totalMax}`,
+      `Result:${displayResult}`,
+    ].join(" | ");
+    const qrPayload = customQr || autoQr;
+    try {
+      const qr = window.qrcode(0, "M");
+      qr.addData(qrPayload);
+      qr.make();
+      el("prevQrImg").src = qr.createDataURL(4, 2);
+      const caption = el("qrCaption").value.trim();
+      el("prevQrCaption").textContent = caption;
+      el("prevQrCaption").hidden = !caption;
+      qrBox.hidden = false;
+    } catch (err) {
+      console.error("QR generation failed:", err);
+      qrBox.hidden = true;
+    }
+  }
 }
 
 async function downloadPdf() {
@@ -404,6 +434,7 @@ function init() {
     document.body.className = e.target.value;
   });
   el("resultColor").addEventListener("change", renderPreview);
+  el("showQr").addEventListener("change", renderPreview);
 
   [
     "instName",
@@ -434,6 +465,8 @@ function init() {
     "gradingNote",
     "leftSigTitle",
     "rightSigTitle",
+    "qrCustomText",
+    "qrCaption",
   ].forEach((id) => {
     el(id).addEventListener("input", renderPreview);
   });
