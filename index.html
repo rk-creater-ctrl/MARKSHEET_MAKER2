@@ -134,6 +134,17 @@
             <input type="text" id="issuePlace" value="New Delhi" />
           </label>
         </div>
+        <div class="logo-row">
+          <label class="field logo-field">
+            <span>Student Photo (Optional)</span>
+            <input type="file" id="photoInput" accept="image/*" />
+          </label>
+          <button type="button" id="clearPhotoBtn" class="btn btn-ghost">Remove</button>
+        </div>
+        <label class="checkbox-field" style="margin-top: 8px;">
+          <input type="checkbox" id="showPhotoBox" checked />
+          <span>Show Student Photo Box on Marksheet</span>
+        </label>
       </div>
 
       <div class="card">
@@ -226,14 +237,26 @@
               <span id="prevCenterCode"><strong>Center Code:</strong> CTR-1007</span>
             </div>
 
-            <!-- Header -->
+            <!-- Header: Left Student Photo | Center Logo & Institute | Right QR Code -->
             <header class="sheet-header">
-              <div class="sheet-logo-wrap" id="previewLogoWrap" hidden>
-                <img id="previewLogo" alt="Institute Logo" />
+              <div class="header-side header-left">
+                <div class="photo-box" id="prevPhotoBox">
+                  <img id="prevStudentPhoto" alt="Student Photo" hidden />
+                  <span id="prevPhotoPlaceholder" class="photo-placeholder">PHOTO</span>
+                </div>
               </div>
-              <div class="sheet-title-wrap">
+              <div class="header-center">
+                <div class="sheet-logo-wrap" id="previewLogoWrap" hidden>
+                  <img id="previewLogo" alt="Institute Logo" />
+                </div>
                 <h2 id="previewInstName">Savvy Mother Academy of Excellence</h2>
                 <p id="previewInstAddr">Affiliated Center • Sector 12, New Delhi</p>
+              </div>
+              <div class="header-side header-right">
+                <div class="qr-box" id="prevQrBox">
+                  <img id="prevQrImg" alt="Marksheet QR Code" />
+                  <span id="prevQrCaption">Scan for Details</span>
+                </div>
               </div>
             </header>
 
@@ -346,15 +369,9 @@
 
             <!-- Footer Signatories -->
             <div class="sheet-footer">
-              <div class="footer-left">
-                <div class="qr-box" id="prevQrBox">
-                  <img id="prevQrImg" alt="Marksheet QR Code" />
-                  <span id="prevQrCaption">Scan for Details</span>
-                </div>
-                <div class="place-date">
-                  <div><strong>Place:</strong> <span id="prevIssuePlace">New Delhi</span></div>
-                  <div><strong>Dated:</strong> <span id="prevFooterDate">-</span></div>
-                </div>
+              <div class="place-date">
+                <div><strong>Place:</strong> <span id="prevIssuePlace">New Delhi</span></div>
+                <div><strong>Dated:</strong> <span id="prevFooterDate">-</span></div>
               </div>
               <div class="signatures">
                 <div class="sig-block">

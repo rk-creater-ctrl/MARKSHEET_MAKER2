@@ -339,32 +339,74 @@ body {
 }
 
 .sheet-header {
+  display: grid;
+  grid-template-columns: 78px 1fr 78px;
+  align-items: center;
+  gap: 12px;
+}
+
+.header-side {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.photo-box {
+  width: 72px;
+  height: 86px;
+  border: 1px solid var(--border);
+  background: var(--tint);
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 14px;
+  overflow: hidden;
+  padding: 2px;
+}
+
+.photo-box img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.photo-placeholder {
+  font-size: 0.68rem;
+  font-weight: 700;
+  color: var(--slate);
+  letter-spacing: 0.6px;
+}
+
+.header-center {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
   text-align: center;
 }
 
+.sheet-logo-wrap {
+  margin-bottom: 4px;
+}
+
 .sheet-logo-wrap img {
-  max-width: 19mm;
-  max-height: 19mm;
+  max-width: 16mm;
+  max-height: 16mm;
   object-fit: contain;
   display: block;
 }
 
-.sheet-title-wrap h2 {
+.header-center h2 {
   margin: 0;
   font-family: Georgia, "Times New Roman", serif;
-  font-size: 1.48rem;
+  font-size: 1.38rem;
   color: var(--primary);
   letter-spacing: 0.4px;
   text-transform: uppercase;
 }
 
-.sheet-title-wrap p {
+.header-center p {
   margin: 3px 0 0;
-  font-size: 0.8rem;
+  font-size: 0.78rem;
   color: var(--slate);
 }
 
@@ -533,46 +575,41 @@ body {
 
 .sheet-footer {
   margin-top: auto;
-  padding-top: 20px;
+  padding-top: 22px;
   display: flex;
   justify-content: space-between;
   align-items: flex-end;
   gap: 20px;
 }
 
-.footer-left {
-  display: flex;
-  align-items: flex-end;
-  gap: 14px;
-}
-
 .qr-box {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 3px;
+  gap: 2px;
   border: 1px solid var(--border);
-  padding: 4px;
+  padding: 3px;
   background: #fff;
 }
 
 .qr-box img {
-  width: 68px;
-  height: 68px;
+  width: 66px;
+  height: 66px;
   display: block;
 }
 
 .qr-box span {
-  font-size: 0.63rem;
+  font-size: 0.6rem;
   color: var(--slate);
   font-weight: 600;
+  text-align: center;
 }
 
 .place-date {
   font-size: 0.78rem;
   color: var(--slate);
   line-height: 1.6;
-  min-width: 120px;
+  min-width: 140px;
 }
 
 .signatures {

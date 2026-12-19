@@ -335,6 +335,8 @@ function renderPreview() {
   el("prevGradingNote").textContent = gradingText;
   el("prevGradingNote").hidden = !gradingText;
 
+  el("prevPhotoBox").hidden = !el("showPhotoBox").checked;
+
   const showQr = el("showQr").checked;
   const qrBox = el("prevQrBox");
   if (!showQr || typeof window.qrcode !== "function") {
@@ -435,6 +437,7 @@ function init() {
   });
   el("resultColor").addEventListener("change", renderPreview);
   el("showQr").addEventListener("change", renderPreview);
+  el("showPhotoBox").addEventListener("change", renderPreview);
 
   [
     "instName",
@@ -488,6 +491,27 @@ function init() {
     el("previewLogoWrap").hidden = true;
   });
 
+  el("photoInput").addEventListener("change", (e) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      el("prevStudentPhoto").src = String(reader.result || "");
+      el("prevStudentPhoto").hidden = false;
+      el("prevPhotoPlaceholder").hidden = true;
+      el("showPhotoBox").checked = true;
+      renderPreview();
+    };
+    reader.readAsDataURL(file);
+  });
+
+  el("clearPhotoBtn").addEventListener("click", () => {
+    el("photoInput").value = "";
+    el("prevStudentPhoto").src = "";
+    el("prevStudentPhoto").hidden = true;
+    el("prevPhotoPlaceholder").hidden = false;
+  });
+
   el("addSubjectBtn").addEventListener("click", () => {
     const nextCode = String(101 + state.subjects.length);
     state.subjects.push({
@@ -522,6 +546,10 @@ function init() {
       el(id).value = "";
     });
     el("remarks").value = "Consistent academic performance.";
+    el("photoInput").value = "";
+    el("prevStudentPhoto").src = "";
+    el("prevStudentPhoto").hidden = true;
+    el("prevPhotoPlaceholder").hidden = false;
     renderPreview();
   });
 
