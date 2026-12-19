@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>School Progress Report &amp; Marksheet Generator</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="topbar no-print">
+    <div class="topbar-inner">
+      <div>
+        <h1>Progress Report &amp; Marksheet Generator</h1>
+        <p class="subtitle">Edit institution, student, and subject marks with live A4 preview</p>
+      </div>
+      <div class="topbar-actions">
+        <button type="button" id="clearStudentBtn" class="btn btn-secondary">Clear Student</button>
+        <button type="button" id="printPdfBtn" class="btn btn-primary">Print / Save as PDF</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="workspace">
+    <!-- Editor Sidebar -->
+    <section class="editor no-print" aria-label="Marksheet Editor">
+      <div class="card">
+        <h2>Institution &amp; Exam Details</h2>
+        <div class="grid-2">
+          <label class="field">
+            <span>Institute Name</span>
+            <input type="text" id="instName" value="Savvy Mother School" />
+          </label>
+          <label class="field">
+            <span>Address / Subtitle</span>
+            <input type="text" id="instAddr" value="Academic Excellence Center" />
+          </label>
+          <label class="field">
+            <span>Exam Title</span>
+            <input type="text" id="examTitle" value="Annual Progress Report" />
+          </label>
+          <label class="field">
+            <span>Session</span>
+            <input type="text" id="session" value="2025-26" />
+          </label>
+        </div>
+        <div class="logo-row">
+          <label class="field logo-field">
+            <span>Institution Logo (Optional)</span>
+            <input type="file" id="logoInput" accept="image/*" />
+          </label>
+          <button type="button" id="clearLogoBtn" class="btn btn-ghost">Remove Logo</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Student Details</h2>
+        <div class="grid-2">
+          <label class="field">
+            <span>Student Name</span>
+            <input type="text" id="studentName" placeholder="e.g. Aarav Sharma" value="Aarav Sharma" />
+          </label>
+          <label class="field">
+            <span>Roll / ID No.</span>
+            <input type="text" id="rollNo" placeholder="e.g. 101" value="101" />
+          </label>
+          <label class="field">
+            <span>Class / Course</span>
+            <input type="text" id="className" placeholder="e.g. Grade 5 - A" value="Grade 5 - A" />
+          </label>
+          <label class="field">
+            <span>Date of Birth</span>
+            <input type="text" id="dob" placeholder="DD-MM-YYYY" value="12-04-2015" />
+          </label>
+          <label class="field">
+            <span>Father / Guardian</span>
+            <input type="text" id="guardianName" placeholder="Parent / Guardian Name" value="Rajesh Sharma" />
+          </label>
+          <label class="field">
+            <span>Attendance</span>
+            <input type="text" id="attendance" placeholder="e.g. 95%" value="95%" />
+          </label>
+          <label class="field">
+            <span>Remarks</span>
+            <input type="text" id="remarks" value="Consistent effort and active participation." />
+          </label>
+          <label class="field">
+            <span>Issue Date</span>
+            <input type="text" id="issueDate" />
+          </label>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header-row">
+          <h2>Subjects &amp; Marks</h2>
+          <button type="button" id="addSubjectBtn" class="btn btn-small">+ Add Subject</button>
+        </div>
+        <div id="subjectsEditor" class="subjects-editor"></div>
+      </div>
+    </section>
+
+    <!-- Live A4 Preview -->
+    <section class="preview-pane" aria-label="A4 Report Card Preview">
+      <article class="sheet" id="reportSheet">
+        <div class="sheet-header">
+          <div class="sheet-logo-wrap" id="previewLogoWrap" hidden>
+            <img id="previewLogo" alt="Institution Logo" />
+          </div>
+          <div class="sheet-title-wrap">
+            <h2 id="previewInstName">Savvy Mother School</h2>
+            <p id="previewInstAddr">Academic Excellence Center</p>
+          </div>
+        </div>
+
+        <div class="exam-banner" id="previewExamBanner">ANNUAL PROGRESS REPORT (2025-26)</div>
+
+        <table class="info-table">
+          <tbody>
+            <tr>
+              <th>Student Name</th>
+              <td id="prevStudentName">-</td>
+              <th>Roll / ID No.</th>
+              <td id="prevRollNo">-</td>
+            </tr>
+            <tr>
+              <th>Class / Course</th>
+              <td id="prevClassName">-</td>
+              <th>Date of Birth</th>
+              <td id="prevDob">-</td>
+            </tr>
+            <tr>
+              <th>Father / Guardian</th>
+              <td id="prevGuardian">-</td>
+              <th>Attendance</th>
+              <td id="prevAttendance">-</td>
+            </tr>
+          </tbody>
+        </table>
+
+        <table class="marks-table">
+          <thead>
+            <tr>
+              <th class="col-sno">S.No.</th>
+              <th class="col-subj">Subject</th>
+              <th>Max Marks</th>
+              <th>Marks Obtained</th>
+              <th>Percentage</th>
+              <th>Grade</th>
+            </tr>
+          </thead>
+          <tbody id="previewMarksBody"></tbody>
+          <tfoot>
+            <tr>
+              <td></td>
+              <td class="col-subj"><strong>TOTAL</strong></td>
+              <td id="prevTotalMax"><strong>0</strong></td>
+              <td id="prevTotalObt"><strong>0</strong></td>
+              <td id="prevTotalPct"><strong>0.0%</strong></td>
+              <td id="prevTotalGrade"><strong>-</strong></td>
+            </tr>
+          </tfoot>
+        </table>
+
+        <div class="result-box">
+          <div class="result-row">
+            <div><strong>Result:</strong> <span id="prevResult" class="result-badge">PASS</span></div>
+            <div><strong>Issue Date:</strong> <span id="prevIssueDate">-</span></div>
+          </div>
+          <div class="remarks-row">
+            <strong>Remarks:</strong> <span id="prevRemarks">-</span>
+          </div>
+        </div>
+
+        <div class="signatures">
+          <div class="sig-block">
+            <div class="sig-line"></div>
+            <span>Class Teacher</span>
+          </div>
+          <div class="sig-block">
+            <div class="sig-line"></div>
+            <span>Principal / Head of Institute</span>
+          </div>
+        </div>
+      </article>
+    </section>
+  </main>
+
+  <script src="app.js"></script>
+</body>
+</html>
