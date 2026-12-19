@@ -129,12 +129,16 @@ function renderPreview() {
   let totalObt = 0;
   let allPassed = true;
 
+  const rawPass = el("passThreshold").value.trim();
+  const parsedPass = rawPass === "" ? 33 : Number(rawPass);
+  const passMin = Number.isFinite(parsedPass) ? Math.max(0, Math.min(100, parsedPass)) : 33;
+
   state.subjects.forEach((subj, idx) => {
     const max = Math.max(0, Number(subj.max) || 0);
     const obt = Math.max(0, Math.min(max, Number(subj.obtained) || 0));
     const pct = max > 0 ? (obt / max) * 100 : 0;
     const grade = computeGrade(pct);
-    if (pct < 33) allPassed = false;
+    if (pct < passMin) allPassed = false;
 
     totalMax += max;
     totalObt += obt;
@@ -151,21 +155,41 @@ function renderPreview() {
     tbody.appendChild(tr);
   });
 
-  const overallPct = totalMax > 0 ? (totalObt / totalMax) * 100 : 0;
-  const overallGrade = computeGrade(overallPct);
-  const passed = allPassed && overallPct >= 33;
+  const autoPct = totalMax > 0 ? (totalObt / totalMax) * 100 : 0;
+  const autoGrade = computeGrade(autoPct);
+  const autoPassed = allPassed && autoPct >= passMin;
+
+  const customPct = el("pctOverride").value.trim();
+  const customGrade = el("gradeOverride").value.trim();
+  const customResult = el("resultOverride").value.trim();
+  const colorMode = el("resultColor").value;
+
+  const displayPct = customPct || `${autoPct.toFixed(1)}%`;
+  const displayGrade = customGrade || autoGrade;
+  const displayResult = customResult || (autoPassed ? "PASS" : "NEEDS IMPROVEMENT");
+
+  let badgeClass = autoPassed ? "pass" : "fail";
+  if (colorMode === "pass" || colorMode === "fail") {
+    badgeClass = colorMode;
+  } else if (customResult) {
+    badgeClass = /fail|improvement|compartment|detain/i.test(customResult) ? "fail" : "pass";
+  }
 
   el("prevTotalMax").innerHTML = `<strong>${totalMax}</strong>`;
   el("prevTotalObt").innerHTML = `<strong>${totalObt}</strong>`;
-  el("prevTotalPct").innerHTML = `<strong>${overallPct.toFixed(1)}%</strong>`;
-  el("prevTotalGrade").innerHTML = `<strong>${overallGrade}</strong>`;
+  el("prevTotalPct").innerHTML = `<strong>${displayPct}</strong>`;
+  el("prevTotalGrade").innerHTML = `<strong>${displayGrade}</strong>`;
 
-  el("prevMetricPct").textContent = `${overallPct.toFixed(1)}%`;
-  el("prevMetricGrade").textContent = overallGrade;
+  el("prevMetricPct").textContent = displayPct;
+  el("prevMetricGrade").textContent = displayGrade;
 
   const resultEl = el("prevResult");
-  resultEl.textContent = passed ? "PASS" : "NEEDS IMPROVEMENT";
-  resultEl.className = `result-badge ${passed ? "pass" : "fail"}`;
+  resultEl.textContent = displayResult;
+  resultEl.className = `result-badge ${badgeClass}`;
+
+  const gradingText = el("gradingNote").value.trim();
+  el("prevGradingNote").textContent = gradingText;
+  el("prevGradingNote").hidden = !gradingText;
 }
 
 async function downloadPdf() {
@@ -236,6 +260,7 @@ function init() {
   el("themeSelect").addEventListener("change", (e) => {
     document.body.className = e.target.value;
   });
+  el("resultColor").addEventListener("change", renderPreview);
 
   [
     "instName",
@@ -251,6 +276,11 @@ function init() {
     "remarks",
     "issueDate",
     "issuePlace",
+    "resultOverride",
+    "pctOverride",
+    "gradeOverride",
+    "passThreshold",
+    "gradingNote",
     "leftSigTitle",
     "rightSigTitle",
   ].forEach((id) => {

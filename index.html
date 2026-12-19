@@ -108,6 +108,45 @@
       </div>
 
       <div class="card">
+        <h2>Result &amp; Grading Options</h2>
+        <div class="grid-2">
+          <label class="field">
+            <span>Result Status (blank = Auto)</span>
+            <input type="text" id="resultOverride" placeholder="Auto (PASS / NEEDS IMPROVEMENT)" />
+          </label>
+          <label class="field">
+            <span>Result Color</span>
+            <select id="resultColor">
+              <option value="auto" selected>Auto</option>
+              <option value="pass">Green (Pass)</option>
+              <option value="fail">Red (Fail)</option>
+            </select>
+          </label>
+          <label class="field">
+            <span>Overall % (blank = Auto)</span>
+            <input type="text" id="pctOverride" placeholder="Auto" />
+          </label>
+          <label class="field">
+            <span>Overall Grade (blank = Auto)</span>
+            <input type="text" id="gradeOverride" placeholder="Auto" />
+          </label>
+          <label class="field">
+            <span>Pass Minimum (%)</span>
+            <input type="number" id="passThreshold" min="0" max="100" value="33" />
+          </label>
+          <div class="field"></div>
+          <label class="field span-2">
+            <span>Grading Scale Note (blank = hide)</span>
+            <input
+              type="text"
+              id="gradingNote"
+              value="Grading Scale: A+ (90–100%) • A (80–89%) • B+ (70–79%) • B (60–69%) • C (50–59%) • D (40–49%) • F (<40%) • Minimum Pass: 33%"
+            />
+          </label>
+        </div>
+      </div>
+
+      <div class="card">
         <h2>Signatories</h2>
         <div class="grid-2">
           <label class="field">
@@ -228,7 +267,7 @@
               </div>
             </div>
 
-            <div class="grading-note">
+            <div class="grading-note" id="prevGradingNote">
               Grading Scale: A+ (90–100%) &bull; A (80–89%) &bull; B+ (70–79%) &bull; B (60–69%) &bull; C (50–59%) &bull; D (40–49%) &bull; F (&lt;40%) &bull; Minimum Pass: 33%
             </div>
 
