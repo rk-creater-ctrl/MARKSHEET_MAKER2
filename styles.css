@@ -1,6 +1,10 @@
 :root {
   --primary: #1b365d;
   --accent: #b8860b;
+  --title-color: #1b365d;
+  --sheet-bg: #ffffff;
+  --table-head-bg: #1b365d;
+  --table-head-text: #ffffff;
   --tint: #f4f7fb;
   --stripe: #f9fbfd;
   --slate: #475569;
@@ -14,6 +18,10 @@
 body.theme-navy {
   --primary: #1b365d;
   --accent: #b8860b;
+  --title-color: #1b365d;
+  --sheet-bg: #ffffff;
+  --table-head-bg: #1b365d;
+  --table-head-text: #ffffff;
   --tint: #f3f6fb;
   --stripe: #f8fafd;
 }
@@ -21,6 +29,10 @@ body.theme-navy {
 body.theme-emerald {
   --primary: #14532d;
   --accent: #b45309;
+  --title-color: #14532d;
+  --sheet-bg: #ffffff;
+  --table-head-bg: #14532d;
+  --table-head-text: #ffffff;
   --tint: #f2f9f5;
   --stripe: #f7fbf9;
 }
@@ -28,6 +40,10 @@ body.theme-emerald {
 body.theme-burgundy {
   --primary: #6b1d2f;
   --accent: #a16207;
+  --title-color: #6b1d2f;
+  --sheet-bg: #ffffff;
+  --table-head-bg: #6b1d2f;
+  --table-head-text: #ffffff;
   --tint: #fbf4f6;
   --stripe: #fdf9fa;
 }
@@ -35,8 +51,36 @@ body.theme-burgundy {
 body.theme-slate {
   --primary: #1e293b;
   --accent: #2563eb;
+  --title-color: #1e293b;
+  --sheet-bg: #ffffff;
+  --table-head-bg: #1e293b;
+  --table-head-text: #ffffff;
   --tint: #f1f5f9;
   --stripe: #f8fafc;
+}
+
+body.theme-iceblue {
+  --primary: #1f2937;
+  --accent: #4b5563;
+  --title-color: #111827;
+  --sheet-bg: #ffffff;
+  --table-head-bg: #e6ebf5;
+  --table-head-text: #111827;
+  --tint: #f0f0f0;
+  --stripe: #f9fafb;
+  --border: #9ca3af;
+}
+
+body.theme-parchment {
+  --primary: #23375f;
+  --accent: #555046;
+  --title-color: #af372d;
+  --sheet-bg: #f7f1de;
+  --table-head-bg: #23375f;
+  --table-head-text: #ffffff;
+  --tint: #efe7cf;
+  --stripe: #faf6e8;
+  --border: #b8af9a;
 }
 
 * {
@@ -305,7 +349,7 @@ body {
 .sheet {
   width: 210mm;
   min-height: 297mm;
-  background: #fff;
+  background: var(--sheet-bg);
   padding: 9mm;
   box-shadow: 0 10px 28px rgba(15, 23, 42, 0.15);
 }
@@ -323,7 +367,7 @@ body {
   width: 100%;
   display: flex;
   flex-direction: column;
-  background: #fff;
+  background: var(--sheet-bg);
 }
 
 .meta-strip {
@@ -399,7 +443,7 @@ body {
   margin: 0;
   font-family: Georgia, "Times New Roman", serif;
   font-size: 1.38rem;
-  color: var(--primary);
+  color: var(--title-color);
   letter-spacing: 0.4px;
   text-transform: uppercase;
 }
@@ -479,8 +523,8 @@ body {
 }
 
 .marks-table thead th {
-  background: var(--primary);
-  color: #fff;
+  background: var(--table-head-bg);
+  color: var(--table-head-text);
   text-align: center;
   font-weight: 600;
   font-size: 0.78rem;

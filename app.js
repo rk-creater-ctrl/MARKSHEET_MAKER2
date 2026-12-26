@@ -390,10 +390,11 @@ async function downloadPdf() {
     sheet.style.minHeight = "297mm";
     sheet.style.boxShadow = "none";
 
+    const sheetBg = getComputedStyle(sheet).backgroundColor || "#ffffff";
     const canvas = await window.html2canvas(sheet, {
       scale: 2,
       useCORS: true,
-      backgroundColor: "#ffffff",
+      backgroundColor: sheetBg,
       logging: false,
     });
 
