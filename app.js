@@ -436,6 +436,9 @@ function init() {
   el("themeSelect").addEventListener("change", (e) => {
     document.body.className = e.target.value;
   });
+  el("borderSelect").addEventListener("change", (e) => {
+    el("reportSheet").className = `sheet ${e.target.value}`;
+  });
   el("resultColor").addEventListener("change", renderPreview);
   el("showQr").addEventListener("change", renderPreview);
   el("showPhotoBox").addEventListener("change", renderPreview);
