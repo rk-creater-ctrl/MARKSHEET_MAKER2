@@ -430,14 +430,103 @@ async function downloadPdf() {
   }
 }
 
+const BORDER_SVGS = {
+  "border-royal": {
+    corner: `<svg viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <path d="M2 58V14C2 7.4 7.4 2 14 2H58" stroke="var(--primary)" stroke-width="2.2"/>
+      <path d="M7 54V16C7 11 11 7 16 7H54" stroke="var(--accent)" stroke-width="1.4"/>
+      <path d="M12 46C12 31 15 24 22 22C24 15 31 12 46 12" stroke="var(--primary)" stroke-width="1.3"/>
+      <path d="M12 34C17 34 20 30 20 26C20 22 17 20 14 20" stroke="var(--accent)" stroke-width="1.3"/>
+      <path d="M34 12C34 17 30 20 26 20C22 20 20 17 20 14" stroke="var(--accent)" stroke-width="1.3"/>
+      <path d="M10 10L20 14L14 20L10 10Z" fill="var(--accent)"/>
+      <circle cx="10" cy="10" r="3" fill="var(--primary)"/>
+      <circle cx="4" cy="48" r="1.8" fill="var(--accent)"/>
+      <circle cx="48" cy="4" r="1.8" fill="var(--accent)"/>
+    </svg>`,
+    crest: `<svg viewBox="0 0 120 20" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <path d="M4 10H44M76 10H116" stroke="var(--accent)" stroke-width="1.3"/>
+      <path d="M46 10L60 3L74 10L60 17L46 10Z" fill="var(--sheet-bg)" stroke="var(--primary)" stroke-width="1.6"/>
+      <path d="M53 10L60 6L67 10L60 14L53 10Z" fill="var(--accent)"/>
+      <circle cx="38" cy="10" r="2.2" fill="var(--primary)"/>
+      <circle cx="82" cy="10" r="2.2" fill="var(--primary)"/>
+    </svg>`,
+  },
+  "border-guilloche": {
+    corner: `<svg viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <rect x="3" y="3" width="22" height="22" rx="3" fill="var(--sheet-bg)" stroke="var(--primary)" stroke-width="1.8"/>
+      <circle cx="14" cy="14" r="8" stroke="var(--accent)" stroke-width="1.4"/>
+      <path d="M14 4L17 11L24 14L17 17L14 24L11 17L4 14L11 11L14 4Z" fill="var(--primary)"/>
+      <circle cx="14" cy="14" r="2.5" fill="var(--accent)"/>
+      <path d="M25 8H56M8 25V56" stroke="var(--primary)" stroke-width="1.5"/>
+      <path d="M28 13H50M13 28V50" stroke="var(--accent)" stroke-width="1.1" stroke-dasharray="3 2"/>
+    </svg>`,
+    crest: "",
+  },
+  "border-laurel": {
+    corner: `<svg viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <circle cx="12" cy="12" r="8" fill="var(--sheet-bg)" stroke="var(--primary)" stroke-width="1.8"/>
+      <circle cx="12" cy="12" r="4.2" fill="var(--accent)"/>
+      <path d="M21 11C28 8 36 8 44 12" stroke="var(--primary)" stroke-width="1.4"/>
+      <path d="M11 21C8 28 8 36 12 44" stroke="var(--primary)" stroke-width="1.4"/>
+      <path d="M24 9C27 5 31 6 31 10C28 11 25 10 24 9Z" fill="var(--accent)"/>
+      <path d="M33 9C36 5 40 6 40 10C37 11 34 10 33 9Z" fill="var(--primary)"/>
+      <path d="M9 24C5 27 6 31 10 31C11 28 10 25 9 24Z" fill="var(--accent)"/>
+      <path d="M9 33C5 36 6 40 10 40C11 37 10 34 9 33Z" fill="var(--primary)"/>
+      <path d="M22 15C26 17 31 17 36 14" stroke="var(--accent)" stroke-width="1.1"/>
+      <path d="M15 22C17 26 17 31 14 36" stroke="var(--accent)" stroke-width="1.1"/>
+    </svg>`,
+    crest: `<svg viewBox="0 0 120 20" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <path d="M10 10C26 4 38 15 50 10M110 10C94 4 82 15 70 10" stroke="var(--primary)" stroke-width="1.5"/>
+      <circle cx="60" cy="10" r="6" fill="var(--sheet-bg)" stroke="var(--primary)" stroke-width="1.6"/>
+      <circle cx="60" cy="10" r="3" fill="var(--accent)"/>
+    </svg>`,
+  },
+  "border-artdeco": {
+    corner: `<svg viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <path d="M3 54V3H54" stroke="var(--primary)" stroke-width="2.4"/>
+      <path d="M9 48V9H48" stroke="var(--accent)" stroke-width="1.6"/>
+      <path d="M15 36V15H36" stroke="var(--primary)" stroke-width="1.4"/>
+      <path d="M3 20H20V3" stroke="var(--accent)" stroke-width="1.5"/>
+      <path d="M15 6L21 15L15 24L9 15L15 6Z" fill="var(--accent)" opacity="0.25"/>
+      <path d="M9 9L17 17" stroke="var(--primary)" stroke-width="1.6"/>
+      <rect x="6" y="6" width="6" height="6" fill="var(--primary)"/>
+    </svg>`,
+    crest: "",
+  },
+};
+
+function applyBorderDesign(borderStyle) {
+  const sheet = el("reportSheet");
+  sheet.className = `sheet ${borderStyle}`;
+  const spec = BORDER_SVGS[borderStyle];
+  const styles = getComputedStyle(document.body);
+  const primary = styles.getPropertyValue("--primary").trim() || "#1b365d";
+  const accent = styles.getPropertyValue("--accent").trim() || "#b8860b";
+  const sheetBg = styles.getPropertyValue("--sheet-bg").trim() || "#ffffff";
+
+  const resolveColors = (svg) =>
+    svg
+      .replaceAll("var(--primary)", primary)
+      .replaceAll("var(--accent)", accent)
+      .replaceAll("var(--sheet-bg)", sheetBg);
+
+  document.querySelectorAll(".cert-corner").forEach((node) => {
+    node.innerHTML = spec ? resolveColors(spec.corner) : "";
+  });
+  document.querySelectorAll(".cert-crest").forEach((node) => {
+    node.innerHTML = spec && spec.crest ? resolveColors(spec.crest) : "";
+  });
+}
+
 function init() {
   el("issueDate").value = formatToday();
 
   el("themeSelect").addEventListener("change", (e) => {
     document.body.className = e.target.value;
+    applyBorderDesign(el("borderSelect").value);
   });
   el("borderSelect").addEventListener("change", (e) => {
-    el("reportSheet").className = `sheet ${e.target.value}`;
+    applyBorderDesign(e.target.value);
   });
   el("resultColor").addEventListener("change", renderPreview);
   el("showQr").addEventListener("change", renderPreview);
@@ -560,6 +649,7 @@ function init() {
   el("printPdfBtn").addEventListener("click", () => window.print());
   el("downloadPdfBtn").addEventListener("click", downloadPdf);
 
+  applyBorderDesign(el("borderSelect").value);
   renderSubjectEditor();
   renderPreview();
 }

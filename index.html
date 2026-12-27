@@ -47,13 +47,13 @@
           <label class="field">
             <span>Border Design</span>
             <select id="borderSelect">
-              <option value="border-double" selected>Double Classic</option>
+              <option value="border-royal" selected>Royal Filigree Certificate</option>
+              <option value="border-guilloche">Guilloche Rosette Frame</option>
+              <option value="border-laurel">Laurel &amp; Medallion Frame</option>
+              <option value="border-artdeco">Art Deco Stepped Frame</option>
+              <option value="border-double">Classic Double Line</option>
               <option value="border-plain">Plain Single Line</option>
               <option value="border-none">Plain (No Border)</option>
-              <option value="border-triple">Triple Ornamental</option>
-              <option value="border-corners">Decorative Corners</option>
-              <option value="border-patterned">Patterned Geometric</option>
-              <option value="border-dashed">Dashed Accent Frame</option>
             </select>
           </label>
           <label class="field span-2">
@@ -243,12 +243,14 @@
 
     <!-- Live A4 Preview -->
     <section class="preview-pane" aria-label="A4 Marksheet Preview">
-      <article class="sheet border-double" id="reportSheet">
+      <article class="sheet border-royal" id="reportSheet">
         <div class="outer-frame">
-          <span class="corner tl" aria-hidden="true"></span>
-          <span class="corner tr" aria-hidden="true"></span>
-          <span class="corner bl" aria-hidden="true"></span>
-          <span class="corner br" aria-hidden="true"></span>
+          <div class="cert-corner tl" aria-hidden="true"></div>
+          <div class="cert-corner tr" aria-hidden="true"></div>
+          <div class="cert-corner bl" aria-hidden="true"></div>
+          <div class="cert-corner br" aria-hidden="true"></div>
+          <div class="cert-crest top" aria-hidden="true"></div>
+          <div class="cert-crest bottom" aria-hidden="true"></div>
           <div class="inner-frame">
             <!-- Top Reference Strip -->
             <div class="meta-strip" id="prevMetaStrip">

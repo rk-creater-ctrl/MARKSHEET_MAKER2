@@ -381,29 +381,150 @@ body {
 .outer-frame {
   position: relative;
   border: 2.2px solid var(--primary);
-  padding: 3px;
+  padding: 4px;
   min-height: calc(297mm - 18mm);
   display: flex;
 }
 
 .inner-frame {
-  border: 0.9px solid var(--accent);
-  padding: 9mm 11mm;
+  border: 1px solid var(--accent);
+  padding: 11mm 12mm;
   width: 100%;
   display: flex;
   flex-direction: column;
   background: var(--sheet-bg);
 }
 
-.corner {
+.cert-corner {
   display: none;
   position: absolute;
-  width: 22px;
-  height: 22px;
+  width: 58px;
+  height: 58px;
   pointer-events: none;
-  z-index: 2;
+  z-index: 3;
 }
 
+.cert-corner svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.cert-corner.tl {
+  top: 3px;
+  left: 3px;
+}
+
+.cert-corner.tr {
+  top: 3px;
+  right: 3px;
+  transform: rotate(90deg);
+}
+
+.cert-corner.br {
+  bottom: 3px;
+  right: 3px;
+  transform: rotate(180deg);
+}
+
+.cert-corner.bl {
+  bottom: 3px;
+  left: 3px;
+  transform: rotate(270deg);
+}
+
+.cert-crest {
+  display: none;
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 92px;
+  height: 16px;
+  pointer-events: none;
+  z-index: 3;
+  background: var(--sheet-bg);
+}
+
+.cert-crest svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.cert-crest.top {
+  top: -5px;
+}
+
+.cert-crest.bottom {
+  bottom: -5px;
+  transform: translateX(-50%) rotate(180deg);
+}
+
+/* 1. Royal Filigree Certificate */
+.sheet.border-royal .outer-frame {
+  border: 2.5px solid var(--primary);
+  padding: 5px;
+}
+.sheet.border-royal .inner-frame {
+  border: 1.2px solid var(--accent);
+  box-shadow: inset 0 0 0 3px var(--sheet-bg), inset 0 0 0 4px var(--primary);
+}
+.sheet.border-royal .cert-corner,
+.sheet.border-royal .cert-crest {
+  display: block;
+}
+
+/* 2. Guilloche Rosette Frame */
+.sheet.border-guilloche .outer-frame {
+  border: 2px solid var(--primary);
+  padding: 7px;
+  background: radial-gradient(circle, var(--accent) 1.3px, transparent 1.5px) 0 0 / 8px 8px,
+    var(--sheet-bg);
+}
+.sheet.border-guilloche .inner-frame {
+  border: 1.8px solid var(--primary);
+  box-shadow: inset 0 0 0 3px var(--sheet-bg), inset 0 0 0 4.2px var(--accent);
+}
+.sheet.border-guilloche .cert-corner {
+  display: block;
+}
+
+/* 3. Laurel & Medallion Frame */
+.sheet.border-laurel .outer-frame {
+  border: 2.4px solid var(--primary);
+  padding: 5px;
+}
+.sheet.border-laurel .inner-frame {
+  border: 1.3px double var(--accent);
+  box-shadow: inset 0 0 0 3px var(--sheet-bg), inset 0 0 0 4.2px var(--primary);
+}
+.sheet.border-laurel .cert-corner,
+.sheet.border-laurel .cert-crest {
+  display: block;
+}
+
+/* 4. Art Deco Stepped Frame */
+.sheet.border-artdeco .outer-frame {
+  border: 2.4px solid var(--primary);
+  padding: 5px;
+}
+.sheet.border-artdeco .inner-frame {
+  border: 1.2px solid var(--accent);
+}
+.sheet.border-artdeco .cert-corner {
+  display: block;
+}
+
+/* 5. Classic Double Line */
+.sheet.border-double .outer-frame {
+  border: 2.2px solid var(--primary);
+  padding: 3px;
+}
+.sheet.border-double .inner-frame {
+  border: 0.9px solid var(--accent);
+}
+
+/* 6. Plain Single Line */
 .sheet.border-plain .outer-frame {
   border: 1.5px solid var(--primary);
   padding: 0;
@@ -412,81 +533,13 @@ body {
   border: none;
 }
 
+/* 7. Plain (No Border) */
 .sheet.border-none .outer-frame {
   border: none;
   padding: 0;
 }
 .sheet.border-none .inner-frame {
   border: none;
-}
-
-.sheet.border-triple .outer-frame {
-  border: 3px solid var(--primary);
-  padding: 3px;
-}
-.sheet.border-triple .inner-frame {
-  border: 1px solid var(--accent);
-  box-shadow: inset 0 0 0 3px var(--sheet-bg), inset 0 0 0 4.6px var(--primary);
-}
-
-.sheet.border-corners .outer-frame {
-  border: 1.8px solid var(--primary);
-  padding: 5px;
-}
-.sheet.border-corners .inner-frame {
-  border: 0.9px solid var(--accent);
-}
-.sheet.border-corners .corner {
-  display: block;
-}
-.sheet.border-corners .corner.tl {
-  top: -1px;
-  left: -1px;
-  border-top: 4px solid var(--accent);
-  border-left: 4px solid var(--accent);
-}
-.sheet.border-corners .corner.tr {
-  top: -1px;
-  right: -1px;
-  border-top: 4px solid var(--accent);
-  border-right: 4px solid var(--accent);
-}
-.sheet.border-corners .corner.bl {
-  bottom: -1px;
-  left: -1px;
-  border-bottom: 4px solid var(--accent);
-  border-left: 4px solid var(--accent);
-}
-.sheet.border-corners .corner.br {
-  bottom: -1px;
-  right: -1px;
-  border-bottom: 4px solid var(--accent);
-  border-right: 4px solid var(--accent);
-}
-
-.sheet.border-patterned .outer-frame {
-  border: 2px solid var(--primary);
-  padding: 6px;
-  background: repeating-linear-gradient(
-    45deg,
-    var(--primary) 0px,
-    var(--primary) 4px,
-    var(--accent) 4px,
-    var(--accent) 8px,
-    var(--sheet-bg) 8px,
-    var(--sheet-bg) 12px
-  );
-}
-.sheet.border-patterned .inner-frame {
-  border: 1.8px solid var(--primary);
-}
-
-.sheet.border-dashed .outer-frame {
-  border: 2px solid var(--primary);
-  padding: 4px;
-}
-.sheet.border-dashed .inner-frame {
-  border: 1.6px dashed var(--accent);
 }
 
 .meta-strip {
