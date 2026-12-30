@@ -42,6 +42,8 @@
               <option value="theme-parchment">Cream Parchment &amp; Terracotta</option>
               <option value="theme-pink">Rose Pink</option>
               <option value="theme-green">Fresh Mint Green</option>
+              <option value="theme-steel">Steel Blue Classic</option>
+              <option value="theme-powder">Powder Blue &amp; Ink</option>
             </select>
           </label>
           <label class="field">
@@ -56,7 +58,15 @@
               <option value="border-none">Plain (No Border)</option>
             </select>
           </label>
-          <label class="field span-2">
+          <label class="field">
+            <span>Sheet Layout</span>
+            <select id="layoutSelect">
+              <option value="layout-transcript" selected>Academic Transcript</option>
+              <option value="layout-ledger">Formal Exam Ledger</option>
+              <option value="layout-minimal">Minimalist Exam Sheet</option>
+            </select>
+          </label>
+          <label class="field">
             <span>Exam Session / Batch</span>
             <input type="text" id="session" value="2025–2026" />
           </label>
@@ -243,7 +253,7 @@
 
     <!-- Live A4 Preview -->
     <section class="preview-pane" aria-label="A4 Marksheet Preview">
-      <article class="sheet border-royal" id="reportSheet">
+      <article class="sheet border-royal layout-transcript" id="reportSheet">
         <div class="outer-frame">
           <div class="cert-corner tl" aria-hidden="true"></div>
           <div class="cert-corner tr" aria-hidden="true"></div>

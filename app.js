@@ -495,9 +495,11 @@ const BORDER_SVGS = {
   },
 };
 
-function applyBorderDesign(borderStyle) {
+function applySheetAppearance() {
   const sheet = el("reportSheet");
-  sheet.className = `sheet ${borderStyle}`;
+  const borderStyle = el("borderSelect").value;
+  const layoutStyle = el("layoutSelect").value;
+  sheet.className = `sheet ${borderStyle} ${layoutStyle}`;
   const spec = BORDER_SVGS[borderStyle];
   const styles = getComputedStyle(document.body);
   const primary = styles.getPropertyValue("--primary").trim() || "#1b365d";
@@ -523,11 +525,10 @@ function init() {
 
   el("themeSelect").addEventListener("change", (e) => {
     document.body.className = e.target.value;
-    applyBorderDesign(el("borderSelect").value);
+    applySheetAppearance();
   });
-  el("borderSelect").addEventListener("change", (e) => {
-    applyBorderDesign(e.target.value);
-  });
+  el("borderSelect").addEventListener("change", applySheetAppearance);
+  el("layoutSelect").addEventListener("change", applySheetAppearance);
   el("resultColor").addEventListener("change", renderPreview);
   el("showQr").addEventListener("change", renderPreview);
   el("showPhotoBox").addEventListener("change", renderPreview);
@@ -649,7 +650,7 @@ function init() {
   el("printPdfBtn").addEventListener("click", () => window.print());
   el("downloadPdfBtn").addEventListener("click", downloadPdf);
 
-  applyBorderDesign(el("borderSelect").value);
+  applySheetAppearance();
   renderSubjectEditor();
   renderPreview();
 }
